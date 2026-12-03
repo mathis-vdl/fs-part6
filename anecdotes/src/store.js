@@ -59,4 +59,5 @@ export const useAnecdotes = () => {
 
   return anecdotes.filter(a => a.content.toLowerCase().includes(filter.toLowerCase())).toSorted((a, b) => b.votes - a.votes)
 }
-export const useAnecdotesActions = () => useAnecdoteStore(state => state.actions)
+export const useAnecdoteActions = () => useAnecdoteStore(state => state.actions)
+export default useAnecdoteStore
