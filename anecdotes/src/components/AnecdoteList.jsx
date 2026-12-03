@@ -1,9 +1,9 @@
 import { useNotificationActions } from "../notificationStore";
-import { useAnecdotes, useAnecdotesActions } from "../store";
+import { useAnecdotes, useAnecdoteActions } from "../store";
 
 const AnecdoteList = () => {
   const anecdotes = useAnecdotes();
-  const { vote, remove } = useAnecdotesActions();
+  const { vote, remove } = useAnecdoteActions();
   const { setNotification } = useNotificationActions();
 
   const handleVote = async (anecdote) => {

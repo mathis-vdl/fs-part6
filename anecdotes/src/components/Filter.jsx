@@ -1,7 +1,7 @@
-import { useAnecdotesActions } from "../store";
+import { useAnecdoteActions } from "../store";
 
 const Filter = () => {
-    const { setFilter } = useAnecdotesActions()
+    const { setFilter } = useAnecdoteActions()
 
     const handleChange = (event) => {
         setFilter(event.target.value)

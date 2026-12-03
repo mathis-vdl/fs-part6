@@ -1,8 +1,8 @@
-import { useAnecdotesActions } from "../store"
+import { useAnecdoteActions } from "../store"
 import { useNotificationActions } from "../notificationStore"
 
 const AnecdoteForm = () => {
-  const { add } = useAnecdotesActions()
+  const { add } = useAnecdoteActions()
   const { setNotification } = useNotificationActions()
 
   const addAnecdote = async (e) => {
