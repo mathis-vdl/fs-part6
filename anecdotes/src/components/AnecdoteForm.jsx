@@ -1,13 +1,16 @@
 import { useAnecdotesActions } from "../store"
+import { useNotificationActions } from "../notificationStore"
 
 const AnecdoteForm = () => {
   const { add } = useAnecdotesActions()
+  const { setNotification } = useNotificationActions()
 
-  const addAnecdote = (e) => {
+  const addAnecdote = async (e) => {
     e.preventDefault()
     const content = e.target.anecdote.value
-    add(content)
+    await add(content)
     e.target.reset()
+    setNotification(`you added '${content}'`)
   }
 
   return (

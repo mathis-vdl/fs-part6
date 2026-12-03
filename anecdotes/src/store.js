@@ -1,6 +1,7 @@
-
+import anecdoteService from './services/anecdotes'
 import { create } from 'zustand'
 
+/*
 const anecdotesAtStart = [
   'If it hurts, do it more often',
   'Adding manpower to a late software project makes it later!',
@@ -10,30 +11,52 @@ const anecdotesAtStart = [
   'Debugging is twice as hard as writing the code in the first place. Therefore, if you write the code as cleverly as possible, you are, by definition, not smart enough to debug it.'
 ]
 
+
 const getId = () => (100000 * Math.random()).toFixed(0)
+
 
 const asObject = anecdote => ({
   content: anecdote,
   id: getId(),
   votes: 0
 })
+*/
 
-const useAnecdoteStore = create((set) => ({
-  anecdotes: anecdotesAtStart.map(asObject),
+const useAnecdoteStore = create((set, get) => ({
+  anecdotes: [],
+  filter: '',
   actions: {
-    vote: id => set(state => ({
-      anecdotes: state.anecdotes.map(a => 
-        a.id === id ? {...a, votes: a.votes +1} : a
+    vote: async (id) => {
+      const anecdote = get().anecdotes.find(a => a.id === id)
+      const updated = await anecdoteService.update(
+        id, { ...anecdote, votes: anecdote.votes + 1 }
       )
-    })),
-    add: content => set(state => ({
-      anecdotes: state.anecdotes.concat(asObject(content))
-    }))
+      set(state => ({
+        anecdotes: state.anecdotes.map(a => a.id === id ? updated : a)
+      }))
+    },
+    add: async (content) => {
+      const newAnecdote = await anecdoteService.createNew(content)
+      set(state => ({ anecdotes: state.anecdotes.concat(newAnecdote) }))
+    },
+    setFilter: value => set(() => ({filter: value})),
+    initialize: async () => {
+      const anecdotes = await anecdoteService.getAll()
+      set(() => ({anecdotes: anecdotes}))
+    },
+    remove: async (id) => {
+      await anecdoteService.remove(id)
+      set(state => ({
+        anecdotes: state.anecdotes.filter(a => a.id !== id)
+      }))
+    }
   },
 }))
 
 export const useAnecdotes = () => {
   const anecdotes = useAnecdoteStore(state => state.anecdotes)
-  return anecdotes.toSorted((a, b) => b.votes - a.votes)
+  const filter = useAnecdoteStore(state => state.filter)
+
+  return anecdotes.filter(a => a.content.toLowerCase().includes(filter.toLowerCase())).toSorted((a, b) => b.votes - a.votes)
 }
 export const useAnecdotesActions = () => useAnecdoteStore(state => state.actions)
